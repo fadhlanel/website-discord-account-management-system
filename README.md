@@ -1,58 +1,103 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# GUILD//OPS
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Panel operasional untuk inventaris dan penjualan akun Discord.
 
-## About Laravel
+GUILD//OPS membantu admin mengelola stok akun, pelanggan, pesanan, pembayaran, tiket, analitik, serta integrasi bot Discord melalui REST API.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Fitur
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+- Inventaris akun Discord dengan username, umur akun, Gmail, password Gmail, dan password Discord
+- Password disembunyikan di UI dan setiap reveal dicatat di activity log
+- Status akun: `available`, `reserved`, `sold`
+- Pelanggan otomatis dari Discord atau WhatsApp
+- Pesanan dengan snapshot data akun
+- Status pembayaran: `unpaid`, `processing`, `paid`, `refunded`
+- Pembayaran manual, verifikasi, dan refund
+- Tiket support dan log aktivitas
+- Dashboard metrik, grafik, filter rentang waktu, dan analytics
+- Search global untuk akun, pelanggan, pesanan, dan tiket
+- Role admin, policy, Form Request, login throttle, CSRF, dan validasi upload
+- Token-authenticated Discord bot API
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+- Laravel 13
+- PHP 8.5+
+- Inertia 3
+- Vue 3
+- TypeScript
+- Tailwind CSS 4
+- Vite 8
+- PHPUnit 12
+- MySQL 8+ untuk production
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Bot API
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Bot Discord dapat membaca stok, mengambil detail akun setelah pembayaran, membuat pelanggan, membuat pesanan, serta memperbarui status transaksi.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Endpoint utama:
 
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```text
+GET    /api/bot/status
+GET    /api/bot/accounts
+GET    /api/bot/accounts/{code}
+POST   /api/bot/customers
+POST   /api/bot/orders
+GET    /api/bot/orders/{order_number}
+PATCH  /api/bot/transactions/{reference}
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Token dibuat dari **Pengaturan → Bot Discord**. Server hanya menyimpan hash token. Salin token saat pertama kali dibuat, lalu simpan di secret manager bot.
 
-## Contributing
+Dokumentasi lengkap: [BOT_INTEGRATION.md](BOT_INTEGRATION.md)
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Instalasi lokal
 
-## Code of Conduct
+Persyaratan: PHP 8.5+, Composer, Node.js 22+, npm, dan SQLite atau MySQL.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+```bash
+git clone https://github.com/fadhlanel/website-discord--account-management-system.git
+cd website-discord--account-management-system
+composer run setup
+php artisan serve
+```
 
-## Security Vulnerabilities
+Buka `http://127.0.0.1:8000`.
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Untuk development frontend dan backend:
 
-## License
+```bash
+composer run dev
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Buat admin secara manual:
+
+```bash
+php artisan guild:admin
+```
+
+Aplikasi tidak menyediakan kredensial admin default untuk production.
+
+## Konfigurasi penting
+
+Salin `.env.example` menjadi `.env`, lalu sesuaikan:
+
+```dotenv
+APP_NAME="GUILD//OPS"
+APP_URL=http://localhost
+DB_CONNECTION=sqlite
+```
+
+Production memakai MySQL. Panduan Nginx, PHP-FPM, TLS, permission, queue, dan deployment tersedia di [DEPLOYMENT.md](DEPLOYMENT.md).
+
+## Pengujian
+
+```bash
+php artisan test --compact
+npm run typecheck
+npm run build
+```
+
+## Lisensi
+
+MIT. Lihat [LICENSE](LICENSE) jika file lisensi tersedia di repository.
