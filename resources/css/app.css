@@ -1,0 +1,108 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../js/**/*.{vue,ts}';
+
+@theme {
+    --color-canvas: #0b0d10;
+    --color-sidebar: #11151a;
+    --color-panel: #171c22;
+    --color-panel-2: #1d242c;
+    --color-inset: #0f1318;
+    --color-ink: #f2f4f0;
+    --color-muted: #929ba6;
+    --color-line: #292f37;
+    --color-line-strong: #3c4552;
+    --color-lime: #c6f36b;
+    --color-violet: #9b8aff;
+    --color-success: #5fd38d;
+    --color-warning: #f2b65a;
+    --color-danger: #f2777a;
+    --color-info: #7fb6f5;
+
+    --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+    --radius-panel: 10px;
+    --radius-control: 8px;
+}
+
+@layer base {
+    html {
+        color-scheme: dark;
+        scrollbar-color: #2f3742 transparent;
+        scrollbar-width: thin;
+    }
+
+    body {
+        @apply bg-canvas font-sans text-[13px] leading-5 text-ink antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: var(--color-lime);
+        color: var(--color-canvas);
+    }
+
+    *::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+        background-color: #2f3742;
+        border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--color-lime);
+        outline-offset: 2px;
+    }
+
+    button,
+    [role='button'],
+    a {
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    input[type='date']::-webkit-calendar-picker-indicator {
+        filter: invert(0.7);
+        cursor: pointer;
+    }
+
+    input[type='checkbox'] {
+        accent-color: var(--color-lime);
+    }
+
+    table {
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+@layer components {
+    .panel {
+        @apply rounded-panel border border-line bg-panel;
+    }
+
+    .panel-inset {
+        @apply rounded-[8px] border border-line bg-inset;
+    }
+
+    .field-base {
+        @apply w-full rounded-control border border-line bg-inset px-3 text-[13px] text-ink transition-colors duration-150 placeholder:text-muted/70 hover:border-line-strong focus:border-lime focus:ring-2 focus:ring-lime/20 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .table-cell {
+        @apply px-4 py-3 align-middle;
+    }
+
+    .table-head {
+        @apply bg-inset px-4 py-2.5 text-left font-mono text-[11px] font-medium tracking-wide text-muted uppercase;
+    }
+}
