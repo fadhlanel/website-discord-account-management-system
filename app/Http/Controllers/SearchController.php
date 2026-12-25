@@ -29,12 +29,12 @@ class SearchController extends Controller
             'query' => $query,
             'results' => [
                 'accounts' => Account::query()
-                    ->where(fn ($q) => $q->where('discord_username', 'like', $like)->orWhere('code', 'like', $like)->orWhere('account_type', 'like', $like))
+                    ->where(fn ($q) => $q->where('discord_username', 'like', $like)->orWhere('code', 'like', $like)->orWhere('email', 'like', $like)->orWhere('account_type', 'like', $like))
                     ->limit(5)
-                    ->get(['id', 'code', 'discord_username', 'account_type', 'price'])
+                    ->get(['id', 'code', 'category', 'discord_username', 'email', 'account_type', 'price'])
                     ->map(fn (Account $account): array => [
                         'id' => $account->id,
-                        'title' => $account->discord_username,
+                        'title' => $account->displayName(),
                         'subtitle' => $account->code.' • '.$account->account_type,
                         'meta' => 'Rp'.number_format((float) $account->price, 0, ',', '.'),
                     ])

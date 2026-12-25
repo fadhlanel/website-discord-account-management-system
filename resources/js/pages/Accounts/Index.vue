@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { Head, Link, router } from '@inertiajs/vue3';
-import { AtSign, Eye, Plus, RotateCcw, Search, Trash2, Pencil } from '@lucide/vue';
+import { AtSign, Eye, Flame, Plus, RotateCcw, Search, Trash2, Pencil } from '@lucide/vue';
 import PageHeader from '@/components/layout/PageHeader.vue';
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue';
 import StatusBadge from '@/components/ui/StatusBadge.vue';
@@ -46,6 +46,10 @@ const sortOptions = [
     { value: 'price_asc', label: 'Harga terendah' },
     { value: 'price_desc', label: 'Harga tertinggi' },
 ];
+
+function accountName(account: AccountItem): string {
+    return account.discord_username || account.email || account.code;
+}
 
 const hasActiveFilters = computed(
     () => search.value !== '' || status.value !== 'all' || type.value !== 'all' || sort.value !== 'latest',
@@ -105,7 +109,7 @@ function confirmDelete(): void {
 <template>
     <Head title="Akun Tersedia" />
 
-    <PageHeader title="Akun Tersedia" description="Inventaris akun Discord siap jual — username, umur akun, email, dan kredensial tersimpan aman.">
+    <PageHeader title="Akun Tersedia" description="Inventaris akun Discord dan Free Fire siap jual — username, umur akun, email, dan kredensial tersimpan aman.">
         <template #actions>
             <UiButton href="/accounts/create"><Plus class="size-4" aria-hidden="true" /> Tambah akun</UiButton>
         </template>
@@ -145,7 +149,7 @@ function confirmDelete(): void {
                     <tr>
                         <th class="table-head">Akun</th>
                         <th class="table-head">Umur akun</th>
-                        <th class="table-head">Email (Gmail)</th>
+                        <th class="table-head">Email</th>
                         <th class="table-head">Tipe</th>
                         <th class="table-head">Harga</th>
                         <th class="table-head">Status</th>
@@ -156,11 +160,15 @@ function confirmDelete(): void {
                     <tr v-for="account in accounts.data" :key="account.id" class="group transition-colors hover:bg-panel-2/50">
                         <td class="table-cell">
                             <div class="flex items-center gap-3">
-                                <span class="flex size-9 shrink-0 items-center justify-center rounded-[7px] border border-violet/20 bg-violet/10 text-violet">
-                                    <AtSign class="size-4" aria-hidden="true" />
+                                <span
+                                    class="flex size-9 shrink-0 items-center justify-center rounded-[7px] border"
+                                    :class="account.category === 'free_fire' ? 'border-lime/20 bg-lime/10 text-lime' : 'border-violet/20 bg-violet/10 text-violet'"
+                                >
+                                    <Flame v-if="account.category === 'free_fire'" class="size-4" aria-hidden="true" />
+                                    <AtSign v-else class="size-4" aria-hidden="true" />
                                 </span>
                                 <div class="min-w-0">
-                                    <Link :href="`/accounts/${account.id}`" class="block truncate text-[13px] font-medium text-ink hover:text-lime">{{ account.discord_username }}</Link>
+                                    <Link :href="`/accounts/${account.id}`" class="block truncate text-[13px] font-medium text-ink hover:text-lime">{{ accountName(account) }}</Link>
                                     <span class="mt-0.5 block truncate font-mono text-[10px] text-muted">{{ account.code }}</span>
                                 </div>
                             </div>
@@ -175,13 +183,13 @@ function confirmDelete(): void {
                         <td class="table-cell"><StatusBadge kind="account" :value="account.status" /></td>
                         <td class="table-cell">
                             <div class="flex items-center justify-end gap-1">
-                                <Link :href="`/accounts/${account.id}`" class="inline-flex size-8 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-panel-2 hover:text-ink" :aria-label="`Lihat ${account.discord_username}`">
+                                <Link :href="`/accounts/${account.id}`" class="inline-flex size-8 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-panel-2 hover:text-ink" :aria-label="`Lihat ${accountName(account)}`">
                                     <Eye class="size-4" aria-hidden="true" />
                                 </Link>
-                                <Link :href="`/accounts/${account.id}/edit`" class="inline-flex size-8 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-panel-2 hover:text-ink" :aria-label="`Edit ${account.discord_username}`">
+                                <Link :href="`/accounts/${account.id}/edit`" class="inline-flex size-8 items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-panel-2 hover:text-ink" :aria-label="`Edit ${accountName(account)}`">
                                     <Pencil class="size-4" aria-hidden="true" />
                                 </Link>
-                                <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-danger/10 hover:text-danger" :aria-label="`Hapus ${account.discord_username}`" @click="deleting = account">
+                                <button type="button" class="inline-flex size-8 cursor-pointer items-center justify-center rounded-[6px] text-muted transition-colors hover:bg-danger/10 hover:text-danger" :aria-label="`Hapus ${accountName(account)}`" @click="deleting = account">
                                     <Trash2 class="size-4" aria-hidden="true" />
                                 </button>
                             </div>
@@ -208,7 +216,7 @@ function confirmDelete(): void {
     <ConfirmDialog
         :open="deleting !== null"
         title="Hapus akun?"
-        :message="`Akun “${deleting?.discord_username ?? ''}” akan dihapus dari inventaris. Riwayat pesanan lama tetap menyimpan snapshot username dan harga.`"
+        :message="`Akun “${deleting ? accountName(deleting) : ''}” akan dihapus dari inventaris. Riwayat pesanan lama tetap menyimpan snapshot username dan harga.`"
         confirm-label="Hapus akun"
         confirm-variant="danger"
         :loading="deleteProcessing"

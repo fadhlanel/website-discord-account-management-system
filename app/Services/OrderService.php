@@ -207,7 +207,7 @@ class OrderService
 
             $order->items()->create([
                 'account_id' => $account->id,
-                'account_username' => $account->discord_username,
+                'account_username' => $account->displayName(),
                 'account_type' => $account->account_type,
                 'unit_price' => number_format($price, 2, '.', ''),
                 'line_total' => number_format($price, 2, '.', ''),

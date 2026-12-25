@@ -54,6 +54,9 @@ Route::middleware(['auth', 'admin'])->group(function (): void {
     Route::get('/search', [SearchController::class, 'index'])->name('search');
 
     Route::get('/accounts/{account}/credentials', [AccountController::class, 'credentials'])->name('accounts.credentials');
+    Route::get('/accounts/{account}/screenshots/{screenshot}', [AccountController::class, 'screenshot'])->name('accounts.screenshots.show');
+    Route::get('/accounts/{account}/screenshots/{screenshot}/download', [AccountController::class, 'downloadScreenshot'])->name('accounts.screenshots.download');
+    Route::get('/accounts/{account}/screenshots-zip', [AccountController::class, 'downloadScreenshotsZip'])->name('accounts.screenshots.zip');
     Route::resource('accounts', AccountController::class);
 
     Route::resource('customers', CustomerController::class);

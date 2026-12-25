@@ -12,10 +12,15 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
     'code',
+    'category',
     'discord_username',
     'email',
     'email_password',
     'discord_password',
+    'bind_status',
+    'bind_mode',
+    'bind_email',
+    'bind_email_password',
     'account_type',
     'account_created_at',
     'price',
@@ -38,6 +43,7 @@ class Account extends Model
             'account_created_at' => 'date',
             'email_password' => 'encrypted',
             'discord_password' => 'encrypted',
+            'bind_email_password' => 'encrypted',
         ];
     }
 
@@ -47,6 +53,24 @@ class Account extends Model
     public function orderItems(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * @return HasMany<AccountScreenshot, $this>
+     */
+    public function screenshots(): HasMany
+    {
+        return $this->hasMany(AccountScreenshot::class);
+    }
+
+    public function isFreeFire(): bool
+    {
+        return $this->category === 'free_fire';
+    }
+
+    public function displayName(): string
+    {
+        return $this->discord_username ?: ($this->email ?: $this->code);
     }
 
     /**

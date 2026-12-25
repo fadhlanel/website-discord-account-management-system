@@ -6,6 +6,8 @@ use App\Enums\AccountStatus;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
 
@@ -195,6 +197,107 @@ class AccountManagementTest extends TestCase
         $this->actingAs($user)->delete("/accounts/{$account->id}")->assertForbidden();
 
         $this->assertDatabaseHas('accounts', ['id' => $account->id]);
+    }
+
+    public function test_admin_can_create_a_free_fire_account_with_sepaket_bind_and_screenshots(): void
+    {
+        Storage::fake('local');
+
+        $this->actingAs($this->admin)
+            ->post('/accounts', [
+                'category' => 'free_fire',
+                'email' => 'fflogin@example.com',
+                'email_password' => 'login-secret',
+                'bind_status' => 'active',
+                'bind_mode' => 'sepaket',
+                'bind_email_password' => 'bind-secret',
+                'account_type' => 'Free Fire',
+                'price' => 75000,
+                'notes' => 'Akun FF siap jual.',
+                'screenshots' => [UploadedFile::fake()->image('spec1.png'), UploadedFile::fake()->image('spec2.png')],
+            ])
+            ->assertRedirect();
+
+        $account = Account::query()->firstOrFail();
+
+        $this->assertSame('free_fire', $account->category);
+        $this->assertNull($account->discord_username);
+        $this->assertSame('active', $account->bind_status);
+        $this->assertSame('sepaket', $account->bind_mode);
+        $this->assertSame('fflogin@example.com', $account->bind_email);
+        $this->assertSame('login-secret', $account->email_password);
+        $this->assertSame('bind-secret', $account->bind_email_password);
+        $this->assertCount(2, $account->screenshots);
+
+        foreach ($account->screenshots as $screenshot) {
+            Storage::disk('local')->assertExists($screenshot->path);
+        }
+    }
+
+    public function test_free_fire_account_with_tidak_sepaket_bind_requires_bind_email_and_password(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/accounts', [
+                'category' => 'free_fire',
+                'email' => 'fflogin@example.com',
+                'email_password' => 'login-secret',
+                'bind_status' => 'active',
+                'bind_mode' => 'tidak_sepaket',
+                'account_type' => 'Free Fire',
+                'price' => 75000,
+            ])
+            ->assertSessionHasErrors(['bind_email', 'bind_email_password']);
+
+        $this->assertDatabaseCount('accounts', 0);
+    }
+
+    public function test_free_fire_account_without_bind_does_not_require_bind_fields(): void
+    {
+        $this->actingAs($this->admin)
+            ->post('/accounts', [
+                'category' => 'free_fire',
+                'email' => 'fflogin@example.com',
+                'email_password' => 'login-secret',
+                'bind_status' => 'inactive',
+                'account_type' => 'Free Fire',
+                'price' => 75000,
+            ])
+            ->assertRedirect();
+
+        $account = Account::query()->firstOrFail();
+
+        $this->assertSame('inactive', $account->bind_status);
+        $this->assertNull($account->bind_mode);
+        $this->assertNull($account->bind_email);
+        $this->assertNull($account->bind_email_password);
+    }
+
+    public function test_admin_can_download_individual_and_zip_screenshots(): void
+    {
+        Storage::fake('local');
+        $account = Account::factory()->freeFire()->create();
+        $file = UploadedFile::fake()->image('spec.png');
+        Storage::disk('local')->put("account-screenshots/{$account->id}/spec.png", $file->get());
+        $screenshot = $account->screenshots()->create([
+            'path' => "account-screenshots/{$account->id}/spec.png",
+            'original_name' => 'spec.png',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get("/accounts/{$account->id}/screenshots/{$screenshot->id}/download")
+            ->assertOk()
+            ->assertDownload('spec.png');
+
+        $response = $this->actingAs($this->admin)->get("/accounts/{$account->id}/screenshots-zip");
+        $response->assertOk();
+        $zipPath = tempnam(sys_get_temp_dir(), 'zip-test-');
+        file_put_contents($zipPath, $response->streamedContent());
+        $zip = new \ZipArchive;
+        $zip->open($zipPath);
+        $this->assertSame(1, $zip->numFiles);
+        $this->assertStringContainsString('spec.png', $zip->getNameIndex(0));
+        $zip->close();
+        @unlink($zipPath);
     }
 
     public function test_account_index_supports_search_status_and_type_filters(): void

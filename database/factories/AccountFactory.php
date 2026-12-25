@@ -23,6 +23,7 @@ class AccountFactory extends Factory
 
         return [
             'code' => 'ACC-'.strtoupper(Str::random(8)),
+            'category' => 'discord',
             'discord_username' => $username,
             'email' => fake()->unique()->safeEmail(),
             'email_password' => 'mail-'.Str::random(10),
@@ -48,5 +49,19 @@ class AccountFactory extends Factory
     public function ofType(string $type): static
     {
         return $this->state(['account_type' => $type]);
+    }
+
+    public function freeFire(): static
+    {
+        return $this->state([
+            'category' => 'free_fire',
+            'discord_username' => null,
+            'account_type' => 'Free Fire',
+            'discord_password' => null,
+            'bind_status' => 'inactive',
+            'bind_mode' => null,
+            'bind_email' => null,
+            'bind_email_password' => null,
+        ]);
     }
 }

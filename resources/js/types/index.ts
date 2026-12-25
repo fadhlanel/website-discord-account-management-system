@@ -46,11 +46,26 @@ export type CustomerSource = 'discord' | 'whatsapp' | 'manual';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved' | 'closed';
 export type TicketPriority = 'low' | 'medium' | 'high';
 
+export type AccountCategory = 'discord' | 'free_fire';
+export type BindStatus = 'active' | 'inactive';
+export type BindMode = 'sepaket' | 'tidak_sepaket';
+
+export interface AccountScreenshotItem {
+    id: number;
+    name: string;
+    url: string;
+    download_url: string;
+}
+
 export interface AccountItem {
     id: number;
     code: string;
-    discord_username: string;
+    category: AccountCategory;
+    discord_username: string | null;
     email: string | null;
+    bind_status: BindStatus | null;
+    bind_mode: BindMode | null;
+    bind_email: string | null;
     account_type: string;
     account_created_at: string | null;
     account_age: string | null;

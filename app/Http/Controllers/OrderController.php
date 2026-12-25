@@ -280,7 +280,8 @@ class OrderController extends Controller
         return [
             'id' => $account->id,
             'code' => $account->code,
-            'discord_username' => $account->discord_username,
+            'category' => $account->category ?? 'discord',
+            'discord_username' => $account->displayName(),
             'account_type' => $account->account_type,
             'account_age' => $account->ageLabel(),
             'price' => (float) $account->price,

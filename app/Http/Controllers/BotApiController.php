@@ -74,7 +74,7 @@ class BotApiController extends Controller
         $this->activity->log(
             null,
             'account.credentials_viewed',
-            "Bot viewed credentials for account {$account->discord_username}",
+            "Bot viewed credentials for account {$account->displayName()}",
             $account,
             ['via' => 'bot'],
         );
@@ -84,6 +84,7 @@ class BotApiController extends Controller
                 ...$this->presentAccount($account),
                 'email_password' => $account->email_password,
                 'discord_password' => $account->discord_password,
+                'bind_email_password' => $account->bind_email_password,
             ],
         ]);
     }
@@ -221,8 +222,12 @@ class BotApiController extends Controller
     {
         return [
             'code' => $account->code,
-            'discord_username' => $account->discord_username,
+            'category' => $account->category ?? 'discord',
+            'discord_username' => $account->displayName(),
             'email' => $account->email,
+            'bind_status' => $account->bind_status,
+            'bind_mode' => $account->bind_mode,
+            'bind_email' => $account->bind_email,
             'account_type' => $account->account_type,
             'account_created_at' => $account->account_created_at?->toDateString(),
             'account_age' => $account->ageLabel(),
@@ -270,9 +275,14 @@ class BotApiController extends Controller
                 ];
 
                 if ($paid && $item->account) {
+                    $row['category'] = $item->account->category ?? 'discord';
                     $row['email'] = $item->account->email;
                     $row['email_password'] = $item->account->email_password;
                     $row['discord_password'] = $item->account->discord_password;
+                    $row['bind_status'] = $item->account->bind_status;
+                    $row['bind_mode'] = $item->account->bind_mode;
+                    $row['bind_email'] = $item->account->bind_email;
+                    $row['bind_email_password'] = $item->account->bind_email_password;
                 }
 
                 return $row;

@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Models\Account;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAccountRequest extends FormRequest
 {
@@ -17,15 +18,32 @@ class StoreAccountRequest extends FormRequest
      */
     public function rules(): array
     {
+        $isFreeFire = $this->string('category')->value() === 'free_fire';
+
+        $active = $this->string('bind_status')->value() === 'active';
+
         return [
-            'discord_username' => ['required', 'string', 'max:100', 'unique:accounts,discord_username'],
-            'email' => ['nullable', 'string', 'email', 'max:255'],
-            'email_password' => ['nullable', 'string', 'max:2000'],
-            'discord_password' => ['nullable', 'string', 'max:2000'],
+            'category' => ['nullable', Rule::in(['discord', 'free_fire'])],
+            'discord_username' => $isFreeFire
+                ? ['prohibited']
+                : ['required', 'string', 'max:100', 'unique:accounts,discord_username'],
+            'email' => $isFreeFire
+                ? ['required', 'string', 'email', 'max:255']
+                : ['nullable', 'string', 'email', 'max:255'],
+            'email_password' => $isFreeFire
+                ? ['required', 'string', 'max:2000']
+                : ['nullable', 'string', 'max:2000'],
+            'discord_password' => $isFreeFire ? ['prohibited'] : ['nullable', 'string', 'max:2000'],
+            'bind_status' => $isFreeFire ? ['required', Rule::in(['active', 'inactive'])] : ['prohibited'],
+            'bind_mode' => $isFreeFire && $active ? ['required', Rule::in(['sepaket', 'tidak_sepaket'])] : ['nullable'],
+            'bind_email' => $isFreeFire && $active && $this->string('bind_mode')->value() === 'tidak_sepaket' ? ['required', 'string', 'email', 'max:255'] : ['nullable', 'string', 'email', 'max:255'],
+            'bind_email_password' => $isFreeFire && $active ? ['required', 'string', 'max:2000'] : ['nullable', 'string', 'max:2000'],
             'account_type' => ['required', 'string', 'max:40'],
             'account_created_at' => ['nullable', 'date', 'before_or_equal:today'],
             'price' => ['required', 'numeric', 'min:0', 'max:999999999999'],
             'notes' => ['nullable', 'string', 'max:2000'],
+            'screenshots' => ['nullable', 'array', 'max:12'],
+            'screenshots.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ];
     }
 }
